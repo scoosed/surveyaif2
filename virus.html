@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wake up Wake up Wake up Wake up Wake up Wake up Wake up Wake up Wake up Wake up Wake up</title>
+    <style>
+        /* Keyframe animations remain the same */
+        @keyframes ultra-flash {
+            0% { background-color: #ff0000; color: #ffff00; } 5% { background-color: #0000ff; color: #ffffff; } 10% { background-color: #00ff00; color: #000000; } 15% { background-color: #ff00ff; color: #ffff00; } 20% { background-color: #ffff00; color: #000000; } 25% { background-color: #00ffff; color: #000000; } 30% { background-color: #800080; color: #ffff00; } 35% { background-color: #ffa500; color: #000000; } 40% { background-color: #008000; color: #ffff00; } 45% { background-color: #4682b4; color: #ffffff; } 50% { background-color: #ff0000; color: #ffff00; } 55% { background-color: #0000ff; color: #ffffff; } 60% { background-color: #00ff00; color: #000000; } 65% { background-color: #ff00ff; color: #ffff00; } 70% { background-color: #ffff00; color: #000000; } 75% { background-color: #00ffff; color: #000000; } 80% { background-color: #800080; color: #ffff00; } 85% { background-color: #ffa500; color: #000000; } 90% { background-color: #008000; color: #ffff00; } 95% { background-color: #4682b4; color: #ffffff; } 100% { background-color: #ff0000; color: #ffff00; }
+        }
+        @keyframes intense-shake {
+            0% { transform: translate(2px, 2px) rotate(1deg); } 10% { transform: translate(-2px, -3px) rotate(-2deg); } 20% { transform: translate(-5px, 1px) rotate(2deg); } 30% { transform: translate(4px, 3px) rotate(-1deg); } 40% { transform: translate(2px, -2px) rotate(1deg); } 50% { transform: translate(-3px, 3px) rotate(-2deg); } 60% { transform: translate(-5px, 2px) rotate(1deg); } 70% { transform: translate(4px, 2px) rotate(-2deg); } 80% { transform: translate(-2px, -2px) rotate(1deg); } 90% { transform: translate(2px, 3px) rotate(-1deg); } 100% { transform: translate(2px, -3px) rotate(2deg); }
+        }
+        @keyframes hard-glitch {
+            0% { transform: translate(-5px, -3px) skew(-10deg); opacity: 0.8; } 10% { transform: translate(3px, 1px) skew(5deg); opacity: 0.9; } 20% { transform: translate(-2px, 4px) skew(-3deg); opacity: 0.7; } 30% { transform: translate(1px, -1px) skew(8deg); opacity: 1; } 40% { transform: translate(-4px, 2px) skew(-6deg); opacity: 0.85; } 50% { transform: translate(2px, -3px) skew(4deg); opacity: 0.95; } 60% { transform: translate(-1px, 1px) skew(-2deg); opacity: 0.75; } 70% { transform: translate(4px, -2px) skew(7deg); opacity: 1; } 80% { transform: translate(-3px, 3px) skew(-5deg); opacity: 0.8; } 90% { transform: translate(1px, -4px) skew(3deg); opacity: 0.9; } 100% { transform: translate(-2px, 2px) skew(-7deg); opacity: 0.7; }
+        }
+
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: "Courier New", monospace;
+            overflow: hidden;
+            background-color: black;
+            color: red;
+        }
+
+        .chaos-mode-bg {
+             animation: ultra-flash 0.05s infinite;
+        }
+        .chaos-mode-shake {
+             animation: intense-shake 0.1s infinite;
+        }
+
+        .container {
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+            width: 100%; height: 100%;
+        }
+
+        .warning-text {
+            font-size: 6vw; font-weight: bold; text-align: center; padding: 10px;
+            animation: hard-glitch 0.5s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="virusContainer">
+        <div class="warning-text">YOU ARE WASTING YOUR LIFE.</div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // Wait a moment before unleashing the chaos for better effect
+            setTimeout(function() {
+                document.body.classList.add('chaos-mode-bg');
+                document.getElementById('virusContainer').classList.add('chaos-mode-shake');
+
+                // Let's add more text to fill the screen
+                const container = document.getElementById('virusContainer');
+                for (let i = 0; i < 20; i++) {
+                    const newText = document.createElement('div');
+                    newText.className = 'warning-text';
+                    newText.textContent = 'WAKE UP';
+                    // Randomly change font size for more chaos
+                    newText.style.fontSize = `${Math.random() * 5 + 3}vw`; 
+                    container.appendChild(newText);
+                }
+            }, 500); // 0.5 second delay
+        };
+    </script>
+</body>
+</html>
