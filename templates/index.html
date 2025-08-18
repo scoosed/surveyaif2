@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Usage Survey</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        #black-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: black;
+            opacity: 0;
+            transition: opacity 3s ease-in-out;
+            z-index: 9998;
+            pointer-events: none;
+        }
+        #wasted-time-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-align: center;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        #wasted-number {
+            display: block;
+            color: #ff4d4d;
+            font-size: 8vw;
+            opacity: 0;
+            transition: opacity 2.5s ease-in;
+        }
+        #wasted-label {
+            display: block;
+            color: white;
+            font-size: 5vw;
+            opacity: 0;
+            transition: opacity 2.5s ease-in;
+        }
+        input[type="number"] {
+            padding: 8px;
+            font-size: 1rem;
+            width: 150px;
+            border: 2px solid #000;
+            background-color: #fff;
+            font-family: "Courier New", monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="survey-container">
+        <h1>Social Media Usage Survey</h1>
+        <p>This is a short, anonymous survey to understand how much people use social media.</p>
+        
+        <form action="/submit" method="post" id="survey-form">
+            <div class="question">
+                <label>1. What is your age?</label>
+                <input type="number" name="age" id="age" required min="1" max="100" placeholder="Enter your age">
+            </div>
+            <div class="question">
+                <label>2. On a typical day, approximately how much time do you spend actively using social media?</label>
+                <input type="radio" name="time_spent" value="<30m" required> Less than 30 minutes<br>
+                <input type="radio" name="time_spent" value="30m-1h"> 30 minutes - 1 hour<br>
+                <input type="radio" name="time_spent" value="1-2h"> 1 - 2 hours<br>
+                <input type="radio" name="time_spent" value="2-4h"> 2 - 4 hours<br>
+                <input type="radio" name="time_spent" value=">4h"> More than 4 hours<br>
+            </div>
+            <div class="question">
+                <label>3. Which social media platforms do you use most frequently? (Select up to THREE)</label>
+                <input type="checkbox" name="platforms" value="Instagram"> Instagram<br>
+                <input type="checkbox" name="platforms" value="TikTok"> TikTok<br>
+                <input type="checkbox" name="platforms" value="Facebook"> Facebook<br>
+                <input type="checkbox" name="platforms" value="X"> X (formerly Twitter)<br>
+                <input type="checkbox" name="platforms" value="Snapchat"> Snapchat<br>
+                <input type="checkbox" name="platforms" value="YouTube"> YouTube<br>
+            </div>
+            <div class="question">
+                <label>5. To what extent do you feel your social media use in the hour before bed affects your sleep quality?</label>
+                <span>Negatively affects it a lot</span>
+                <input type="radio" name="sleep_impact" value="1"> 1 
+                <input type="radio" name="sleep_impact" value="2"> 2 
+                <input type="radio" name="sleep_impact" value="3" checked> 3 
+                <input type="radio" name="sleep_impact" value="4"> 4 
+                <input type="radio" name="sleep_impact" value="5"> 5 
+                <span>Positively affects it</span>
+            </div>
+            <div class="question">
+                <label for="positive_part">7. In your own words, what is the most positive or beneficial part of using social media?</label>
+                <textarea id="positive_part" name="positive_part" rows="4" required></textarea>
+            </div>
+            <div class="question">
+                <label for="negative_part">8. Conversely, what is the most negative or challenging part of using social media?</label>
+                <textarea id="negative_part" name="negative_part" rows="4" required></textarea>
+            </div>
+            <button type="submit">Submit Survey</button>
+        </form>
+    </div>
+
+    <div id="black-overlay"></div>
+    <div id="wasted-time-container">
+        <span id="wasted-number"></span>
+        <span id="wasted-label"></span>
+    </div>
+
+    <script>
+        document.getElementById('survey-form').addEventListener('submit', function(event) {
+            const timeSpentInput = document.querySelector('input[name="time_spent"]:checked');
+            
+            if (!timeSpentInput || !['2-4h', '>4h'].includes(timeSpentInput.value)) {
+                return;
+            }
+            
+            event.preventDefault();
+
+            const ageInput = document.getElementById('age');
+            if (!ageInput.value || isNaN(parseInt(ageInput.value))) {
+                alert("Please enter a valid age.");
+                return;
+            }
+
+            const age = parseInt(ageInput.value, 10);
+            const yearsWasted = calculateWastedYears(timeSpentInput.value, age);
+            
+            const overlay = document.getElementById('black-overlay');
+            const numberElement = document.getElementById('wasted-number');
+            const labelElement = document.getElementById('wasted-label');
+
+            numberElement.textContent = yearsWasted;
+
+            // --- MODIFICATION #1: CONDITIONAL MESSAGE BASED ON AGE ---
+            if (age > 70) {
+                labelElement.innerHTML = "You are wasting these<br>last precious years.";
+                // Make the number less prominent in this case
+                numberElement.style.fontSize = "6vw"; 
+                numberElement.style.color = "white";
+            } else {
+                labelElement.textContent = "years wasted";
+            }
+
+            // Animation sequence remains the same
+            overlay.style.opacity = 1;
+            setTimeout(() => { numberElement.style.opacity = 1; }, 3000);
+            setTimeout(() => { labelElement.style.opacity = 1; }, 6000);
+            setTimeout(() => { event.target.submit(); }, 12000);
+        });
+
+        function calculateWastedYears(timeValue, currentAge) {
+            const dailyHoursMap = {
+                '<30m': 0.25, '30m-1h': 0.75, '1-2h': 1.5,
+                '2-4h': 3, '>4h': 5
+            };
+            const dailyHours = dailyHoursMap[timeValue];
+            const lifeExpectancy = 80;
+
+            if (currentAge >= lifeExpectancy) {
+                return 0; // Return 0 if they are at or beyond the expectancy
+            }
+
+            const yearsRemaining = lifeExpectancy - currentAge;
+            const totalHoursWasted = dailyHours * 365.25 * yearsRemaining;
+            const totalYearsWasted = totalHoursWasted / (24 * 365.25);
+
+            // --- MODIFICATION #2: ROUND UP THE RESULT ---
+            return Math.ceil(totalYearsWasted);
+        }
+    </script>
+</body>
+</html>
