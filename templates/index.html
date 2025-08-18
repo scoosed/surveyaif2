@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Social Media Usage Survey</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="style.css"> 
     <style>
         #black-overlay {
             position: fixed;
@@ -58,7 +58,7 @@
         <h1>Social Media Usage Survey</h1>
         <p>This is a short, anonymous survey to understand how much people use social media.</p>
         
-        <form action="/submit" method="post" id="survey-form">
+        <form id="survey-form">
             <div class="question">
                 <label>1. What is your age?</label>
                 <input type="number" name="age" id="age" required min="1" max="100" placeholder="Enter your age">
@@ -109,45 +109,63 @@
     </div>
 
     <script>
+        // --- NEW STATIC SITE LOGIC ---
+
         document.getElementById('survey-form').addEventListener('submit', function(event) {
+            // ALWAYS prevent the form from submitting in the traditional way
+            event.preventDefault(); 
+
             const timeSpentInput = document.querySelector('input[name="time_spent"]:checked');
             
-            if (!timeSpentInput || !['2-4h', '>4h'].includes(timeSpentInput.value)) {
-                return;
-            }
-            
-            event.preventDefault();
-
-            const ageInput = document.getElementById('age');
-            if (!ageInput.value || isNaN(parseInt(ageInput.value))) {
-                alert("Please enter a valid age.");
+            // This should be caught by 'required' attribute, but it's good to check
+            if (!timeSpentInput) {
+                alert("Please select how much time you spend on social media.");
                 return;
             }
 
-            const age = parseInt(ageInput.value, 10);
-            const yearsWasted = calculateWastedYears(timeSpentInput.value, age);
-            
-            const overlay = document.getElementById('black-overlay');
-            const numberElement = document.getElementById('wasted-number');
-            const labelElement = document.getElementById('wasted-label');
+            const highUsageCategories = ['2-4h', '>4h'];
 
-            numberElement.textContent = yearsWasted;
+            // --- THE DECISION LOGIC, MOVED FROM app.py ---
+            if (highUsageCategories.includes(timeSpentInput.value)) {
+                // HIGH USAGE: Run the "wasted years" animation, then redirect to virus.html
+                
+                const ageInput = document.getElementById('age');
+                if (!ageInput.value || isNaN(parseInt(ageInput.value))) {
+                    alert("Please enter a valid age.");
+                    return;
+                }
 
-            // --- MODIFICATION #1: CONDITIONAL MESSAGE BASED ON AGE ---
-            if (age > 70) {
-                labelElement.innerHTML = "You are wasting these<br>last precious years.";
-                // Make the number less prominent in this case
-                numberElement.style.fontSize = "6vw"; 
-                numberElement.style.color = "white";
+                const age = parseInt(ageInput.value, 10);
+                const yearsWasted = calculateWastedYears(timeSpentInput.value, age);
+                
+                const overlay = document.getElementById('black-overlay');
+                const numberElement = document.getElementById('wasted-number');
+                const labelElement = document.getElementById('wasted-label');
+
+                numberElement.textContent = yearsWasted;
+
+                if (age > 70) {
+                    labelElement.innerHTML = "You are wasting these<br>last precious years.";
+                    numberElement.style.fontSize = "6vw"; 
+                    numberElement.style.color = "white";
+                } else {
+                    labelElement.textContent = "years wasted";
+                }
+
+                // Animation sequence
+                overlay.style.opacity = 1;
+                setTimeout(() => { numberElement.style.opacity = 1; }, 3000);
+                setTimeout(() => { labelElement.style.opacity = 1; }, 6000);
+                
+                // FINAL STEP: Redirect instead of submitting
+                setTimeout(() => {
+                    window.location.href = 'virus.html'; 
+                }, 12000);
+
             } else {
-                labelElement.textContent = "years wasted";
+                // LOW USAGE: Redirect immediately to happy.html
+                window.location.href = 'happy.html';
             }
-
-            // Animation sequence remains the same
-            overlay.style.opacity = 1;
-            setTimeout(() => { numberElement.style.opacity = 1; }, 3000);
-            setTimeout(() => { labelElement.style.opacity = 1; }, 6000);
-            setTimeout(() => { event.target.submit(); }, 12000);
         });
 
         function calculateWastedYears(timeValue, currentAge) {
@@ -159,14 +177,13 @@
             const lifeExpectancy = 80;
 
             if (currentAge >= lifeExpectancy) {
-                return 0; // Return 0 if they are at or beyond the expectancy
+                return 0;
             }
 
             const yearsRemaining = lifeExpectancy - currentAge;
             const totalHoursWasted = dailyHours * 365.25 * yearsRemaining;
             const totalYearsWasted = totalHoursWasted / (24 * 365.25);
 
-            // --- MODIFICATION #2: ROUND UP THE RESULT ---
             return Math.ceil(totalYearsWasted);
         }
     </script>
